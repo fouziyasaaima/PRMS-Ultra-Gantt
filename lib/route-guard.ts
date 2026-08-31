@@ -1,0 +1,3 @@
+import { NextResponse } from "next/server";
+import { isAuthenticated, requestOriginAllowed, requestCsrfAllowed, getCsrfToken, bodyWithinLimit } from "@/lib/web-auth";
+export async function requirePrmsAccess(request:Request,mutating=false){if(!(await isAuthenticated()))return NextResponse.json({message:"Authentication required."},{status:401});if(mutating){if(!requestOriginAllowed(request))return NextResponse.json({message:"Invalid request origin."},{status:403});if(!requestCsrfAllowed(request,await getCsrfToken()))return NextResponse.json({message:"Invalid CSRF token."},{status:403});if(!bodyWithinLimit(request))return NextResponse.json({message:"Request too large."},{status:413});}return null;}
